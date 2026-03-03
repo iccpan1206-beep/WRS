@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Report — Employee Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --cream: #f7f3ee;
+    --gold: #c9a84c;
+    --gold-light: #f0e0b0;
+    --rust: #c0533a;
+    --sage: #4a7c6f;
+    --surface: #ffffff;
+    --border: #e2dbd0;
+    --muted: #8a8070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--gold);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .logo-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .logo-text p {
+    font-size: 11px;
+    color: var(--gold-light);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .week-badge {
+    font-size: 13px;
+    color: var(--gold-light);
+    border: 1px solid var(--gold);
+    padding: 6px 16px;
+    border-radius: 20px;
+  }
+
+  /* Main layout */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  .page-intro {
+    margin-bottom: 40px;
+  }
+
+  .page-intro h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .page-intro p {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+  }
+
+  /* Steps indicator */
+  .steps {
+    display: flex;
+    gap: 0;
+    margin-bottom: 40px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .step {
+    flex: 1;
+    padding: 14px 16px;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    border-right: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .step:last-child { border-right: none; }
+
+  .step.active {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .step.done {
+    background: var(--gold-light);
+    color: var(--ink);
+  }
+
+  .step-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .step.active .step-num { background: var(--gold); color: var(--ink); }
+  .step.done .step-num { background: var(--sage); color: white; }
+  .step:not(.active):not(.done) .step-num { background: var(--border); color: var(--muted); }
+
+  /* Form pages */
+  .form-page { display: none; animation: fadeIn 0.3s ease; }
+  .form-page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .card-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--ink);
+  }
+
+  .card-header p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 300;
+  }
+
+  /* Form fields */
+  .field-group { margin-bottom: 24px; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  label span.required { color: var(--rust); margin-left: 3px; }
+
+  input[type="text"], input[type="email"], select, textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+    background: #fff;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 110px;
+    line-height: 1.6;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* Morale selector */
+  .morale-options {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .morale-btn {
+    flex: 1;
+    min-width: 80px;
+    padding: 16px 10px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--cream);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .morale-btn .emoji { font-size: 28px; display: block; margin-bottom: 6px; }
+  .morale-btn .label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  .morale-btn.selected {
+    border-color: var(--gold);
+    background: var(--gold-light);
+  }
+
+  .morale-btn.selected .label { color: var(--ink); }
+
+  /* Navigation */
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+  }
+
+  .btn {
+    padding: 14px 32px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .btn-primary:hover { background: #2d2d4e; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+  }
+
+  .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+
+  .btn-submit {
+    background: var(--sage);
+    color: white;
+    padding: 16px 40px;
+    font-size: 15px;
+  }
+
+  .btn-submit:hover { background: #3d6b5e; transform: translateY(-1px); }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 40px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* Success screen */
+  .success-screen {
+    text-align: center;
+    padding: 60px 20px;
+  }
+
+  .success-icon {
+    width: 80px; height: 80px;
+    background: var(--sage);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 28px;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .success-screen h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+
+  .success-screen p { color: var(--muted); font-weight: 300; margin-bottom: 8px; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 36px 0;
+    text-align: left;
+  }
+
+  .summary-item {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .summary-item .s-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .summary-item .s-value {
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .char-count {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 4px;
+  }
+
+  @media (max-width: 600px) {
+    .row-2 { grid-template-columns: 1fr; }
+    .steps .step-label { display: none; }
+    header { padding: 20px; }
+    .card { padding: 24px; }
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📋</div>
+    <div class="logo-text">
+      <h1>Weekly Pulse</h1>
+      <p>Employee Report Portal</p>
+    </div>
+  </div>
+  <div class="week-badge" id="weekBadge">Loading...</div>
+</header>
+
+<main>
+  <div class="page-intro">
+    <h2>Your Weekly Check-In</h2>
+    <p>Takes about 5 minutes · Due every Friday by 5:00 PM</p>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width: 33%"></div>
+  </div>
+
+  <div class="steps">
+    <div class="step active" id="step1" onclick="goToPage(1)">
+      <div class="step-num">1</div>
+      <span class="step-label">Info &amp; Work</span>
+    </div>
+    <div class="step" id="step2" onclick="goToPage(2)">
+      <div class="step-num">2</div>
+      <span class="step-label">Blockers</span>
+    </div>
+    <div class="step" id="step3" onclick="goToPage(3)">
+      <div class="step-num">3</div>
+      <span class="step-label">Mood &amp; Feedback</span>
+    </div>
+  </div>
+
+  <!-- PAGE 1 -->
+  <div class="form-page active" id="page1">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:#f0e8d5;">👤</div>
+        <div>
+          <h3>Your Details</h3>
+          <p>Basic information for this week's report</p>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field-group">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" id="name" placeholder="Jane Smith">
+        </div>
+        <div class="field-group">
+          <label>Email Address <span class="required">*</span></label>
+          <input type="email" id="email" placeholder="jane@company.com">
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field-group">
+          <label>Department <span class="required">*</span></label>
+          <select id="department">
+            <option value="">Select department...</option>
+            <option>Engineering</option>
+            <option>Product</option>
+            <option>Design</option>
+            <option>Marketing</option>
+            <option>Sales</option>
+            <option>Operations</option>
+            <option>HR</option>
+            <option>Finance</option>
+            <option>Customer Success</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Manager / Team Lead</label>
+          <input type="text" id="manager" placeholder="Manager's name">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:#e8f0e8;">✅</div>
+        <div>
+          <h3>This Week's Accomplishments</h3>
+          <p>What did you complete or make progress on?</p>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Key accomplishments <span class="required">*</span></label>
+        <textarea id="accomplishments" placeholder="• Completed the Q1 report&#10;• Fixed critical login bug affecting 200 users&#10;• Onboarded 3 new clients" oninput="updateCount(this, 'accCount', 1000)"></textarea>
+        <div class="char-count"><span id="accCount">0</span>/1000</div>
+      </div>
+      <div class="field-group">
+        <label>Plans for next week <span class="required">*</span></label>
+        <textarea id="nextWeek" placeholder="• Start the new feature sprint&#10;• Review team PRs&#10;• Attend product planning meeting" oninput="updateCount(this, 'nextCount', 1000)"></textarea>
+        <div class="char-count"><span id="nextCount">0</span>/1000</div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <div></div>
+      <button class="btn btn-primary" onclick="nextPage(1)">Next: Blockers →</button>
+    </div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="form-page" id="page2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:#fce8e4;">🚧</div>
+        <div>
+          <h3>Blockers &amp; Challenges</h3>
+          <p>What's slowing you down or needs attention?</p>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Current blockers or issues</label>
+        <textarea id="blockers" placeholder="• Waiting on design approvals for the new dashboard&#10;• Need access to the production database&#10;• Unclear requirements for the API integration" oninput="updateCount(this, 'blockCount', 1000)" style="min-height: 140px;"></textarea>
+        <div class="char-count"><span id="blockCount">0</span>/1000</div>
+      </div>
+      <div class="field-group">
+        <label>Support needed from management or other teams</label>
+        <textarea id="support" placeholder="What do you need to unblock yourself?" oninput="updateCount(this, 'suppCount', 800)"></textarea>
+        <div class="char-count"><span id="suppCount">0</span>/800</div>
+      </div>
+      <div class="field-group">
+        <label>Priority level of blockers</label>
+        <select id="blockerPriority">
+          <option value="">Select priority...</option>
+          <option value="none">No blockers this week 🟢</option>
+          <option value="low">Low — manageable, not urgent 🟡</option>
+          <option value="medium">Medium — affecting progress 🟠</option>
+          <option value="high">High — needs immediate attention 🔴</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-ghost" onclick="prevPage(2)">← Back</button>
+      <button class="btn btn-primary" onclick="nextPage(2)">Next: Mood & Feedback →</button>
+    </div>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="form-page" id="page3">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:#e8eef5;">😊</div>
+        <div>
+          <h3>Morale &amp; Wellbeing</h3>
+          <p>How are you feeling this week?</p>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Overall morale this week <span class="required">*</span></label>
+        <div class="morale-options">
+          <div class="morale-btn" onclick="selectMorale(this, 'great')">
+            <span class="emoji">🚀</span>
+            <span class="label">Great</span>
+          </div>
+          <div class="morale-btn" onclick="selectMorale(this, 'good')">
+            <span class="emoji">😊</span>
+            <span class="label">Good</span>
+          </div>
+          <div class="morale-btn" onclick="selectMorale(this, 'okay')">
+            <span class="emoji">😐</span>
+            <span class="label">Okay</span>
+          </div>
+          <div class="morale-btn" onclick="selectMorale(this, 'stressed')">
+            <span class="emoji">😓</span>
+            <span class="label">Stressed</span>
+          </div>
+          <div class="morale-btn" onclick="selectMorale(this, 'struggling')">
+            <span class="emoji">😔</span>
+            <span class="label">Struggling</span>
+          </div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Workload level this week</label>
+        <select id="workload">
+          <option value="">Select workload...</option>
+          <option>Underloaded — could take on more</option>
+          <option>Balanced — just right</option>
+          <option>Slightly heavy — manageable</option>
+          <option>Overloaded — need to discuss capacity</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:#f5f0e8;">💬</div>
+        <div>
+          <h3>Feedback &amp; Suggestions</h3>
+          <p>Your voice matters — help us improve</p>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Feedback or suggestions for the team / company</label>
+        <textarea id="feedback" placeholder="Share any ideas, concerns, or suggestions — all feedback is welcomed and reviewed..." oninput="updateCount(this, 'fbCount', 1200)" style="min-height: 130px;"></textarea>
+        <div class="char-count"><span id="fbCount">0</span>/1200</div>
+      </div>
+      <div class="field-group">
+        <label>
+          <input type="checkbox" id="anonymous" style="width:auto; margin-right:8px;">
+          Submit this feedback anonymously
+        </label>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-ghost" onclick="prevPage(3)">← Back</button>
+      <button class="btn btn-submit" onclick="submitReport()">✓ Submit Weekly Report</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="form-page" id="pageSuccess">
+    <div class="card">
+      <div class="success-screen">
+        <div class="success-icon">✓</div>
+        <h2>Report Submitted!</h2>
+        <p>Thank you for your check-in this week.</p>
+        <p>Your manager will be notified.</p>
+        <div class="summary-grid" id="summaryGrid"></div>
+        <button class="btn btn-ghost" onclick="resetForm()" style="margin-top: 8px;">Submit Another Report</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  let currentPage = 1;
+  let selectedMorale = '';
+
+  // Set week badge
+  const now = new Date();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - now.getDay() + 1);
+  const friday = new Date(monday);
+  friday.setDate(monday.getDate() + 4);
+  const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  document.getElementById('weekBadge').textContent = `Week of ${fmt(monday)} – ${fmt(friday)}`;
+
+  function updateCount(el, countId, max) {
+    const len = el.value.length;
+    document.getElementById(countId).textContent = len;
+    if (len > max) el.value = el.value.slice(0, max);
+  }
+
+  function selectMorale(btn, value) {
+    document.querySelectorAll('.morale-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedMorale = value;
+  }
+
+  function goToPage(num) {
+    if (num > currentPage) return; // don't skip ahead
+    showPage(num);
+  }
+
+  function nextPage(from) {
+    if (from === 1) {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const dept = document.getElementById('department').value;
+      const acc = document.getElementById('accomplishments').value.trim();
+      const next = document.getElementById('nextWeek').value.trim();
+      if (!name || !email || !dept || !acc || !next) {
+        alert('Please fill in all required fields before continuing.');
+        return;
+      }
+    }
+    showPage(from + 1);
+  }
+
+  function prevPage(from) { showPage(from - 1); }
+
+  function showPage(num) {
+    currentPage = num;
+    document.querySelectorAll('.form-page').forEach(p => p.classList.remove('active'));
+    document.getElementById(num === 4 ? 'pageSuccess' : 'page' + num).classList.add('active');
+
+    document.querySelectorAll('.step').forEach((s, i) => {
+      s.classList.remove('active', 'done');
+      if (i + 1 < num) s.classList.add('done');
+      if (i + 1 === num) s.classList.add('active');
+    });
+
+    const progress = { 1: 33, 2: 66, 3: 100 };
+    document.getElementById('progressFill').style.width = (progress[num] || 100) + '%';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function submitReport() {
+    if (!selectedMorale) {
+      alert('Please select your morale for this week.');
+      return;
+    }
+
+    const moraleLabels = { great: '🚀 Great', good: '😊 Good', okay: '😐 Okay', stressed: '😓 Stressed', struggling: '😔 Struggling' };
+    const name = document.getElementById('name').value;
+    const dept = document.getElementById('department').value;
+    const priority = document.getElementById('blockerPriority').value || 'Not specified';
+    const workload = document.getElementById('workload').value || 'Not specified';
+
+    document.getElementById('summaryGrid').innerHTML = `
+      <div class="summary-item"><div class="s-label">Employee</div><div class="s-value">${name}</div></div>
+      <div class="summary-item"><div class="s-label">Department</div><div class="s-value">${dept}</div></div>
+      <div class="summary-item"><div class="s-label">Morale</div><div class="s-value">${moraleLabels[selectedMorale]}</div></div>
+      <div class="summary-item"><div class="s-label">Workload</div><div class="s-value">${workload}</div></div>
+    `;
+
+    showPage(4);
+  }
+
+  function resetForm() {
+    document.querySelectorAll('input[type="text"], input[type="email"], textarea, select').forEach(el => el.value = '');
+    document.querySelectorAll('.morale-btn').forEach(b => b.classList.remove('selected'));
+    selectedMorale = '';
+    showPage(1);
+    currentPage = 1;
+  }
+</script>
+</body>
+</html>
