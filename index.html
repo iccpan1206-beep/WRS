@@ -314,6 +314,16 @@
 
   .btn-submit:hover { background: #3d6b5e; transform: translateY(-1px); }
 
+  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  #submitError {
+    color: var(--rust);
+    font-size: 13px;
+    margin-top: 12px;
+    text-align: center;
+    display: none;
+  }
+
   /* Progress bar */
   .progress-bar {
     height: 3px;
@@ -620,8 +630,9 @@
 
     <div class="nav-buttons">
       <button class="btn btn-ghost" onclick="prevPage(3)">← Back</button>
-      <button class="btn btn-submit" onclick="submitReport()">✓ Submit Weekly Report</button>
+      <button class="btn btn-submit" id="submitBtn" onclick="submitReport()">✓ Submit Weekly Report</button>
     </div>
+    <p id="submitError"></p>
   </div>
 
   <!-- SUCCESS -->
@@ -703,26 +714,75 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function submitReport() {
+  async function submitReport() {
     if (!selectedMorale) {
       alert('Please select your morale for this week.');
       return;
     }
 
-    const moraleLabels = { great: '🚀 Great', good: '😊 Good', okay: '😐 Okay', stressed: '😓 Stressed', struggling: '😔 Struggling' };
-    const name = document.getElementById('name').value;
-    const dept = document.getElementById('department').value;
-    const priority = document.getElementById('blockerPriority').value || 'Not specified';
-    const workload = document.getElementById('workload').value || 'Not specified';
+    const submitBtn = document.getElementById('submitBtn');
+    const errorEl = document.getElementById('submitError');
+    const isAnonymous = document.getElementById('anonymous').checked;
 
-    document.getElementById('summaryGrid').innerHTML = `
-      <div class="summary-item"><div class="s-label">Employee</div><div class="s-value">${name}</div></div>
-      <div class="summary-item"><div class="s-label">Department</div><div class="s-value">${dept}</div></div>
-      <div class="summary-item"><div class="s-label">Morale</div><div class="s-value">${moraleLabels[selectedMorale]}</div></div>
-      <div class="summary-item"><div class="s-label">Workload</div><div class="s-value">${workload}</div></div>
-    `;
+    const formData = {
+      name:            document.getElementById('name').value.trim(),
+      email:           document.getElementById('email').value.trim(),
+      department:      document.getElementById('department').value,
+      manager:         document.getElementById('manager').value.trim(),
+      accomplishments: document.getElementById('accomplishments').value.trim(),
+      nextWeek:        document.getElementById('nextWeek').value.trim(),
+      blockers:        document.getElementById('blockers').value.trim(),
+      support:         document.getElementById('support').value.trim(),
+      blockerPriority: document.getElementById('blockerPriority').value,
+      morale:          selectedMorale,
+      workload:        document.getElementById('workload').value,
+      feedback:        document.getElementById('feedback').value.trim(),
+      anonymous:       isAnonymous,
+    };
 
-    showPage(4);
+    // Show loading state — prevents double-submit
+    submitBtn.disabled = true;
+    submitBtn.textContent = '⏳ Submitting...';
+    errorEl.style.display = 'none';
+
+    try {
+      const response = await fetch('/.netlify/functions/submit-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Submission failed. Please try again.');
+      }
+
+      // Build success summary and show the success screen
+      const moraleLabels = {
+        great: '🚀 Great', good: '😊 Good', okay: '😐 Okay',
+        stressed: '😓 Stressed', struggling: '😔 Struggling',
+      };
+      const displayName = isAnonymous ? 'Anonymous' : formData.name;
+      const workload = formData.workload || 'Not specified';
+
+      document.getElementById('summaryGrid').innerHTML = `
+        <div class="summary-item"><div class="s-label">Employee</div><div class="s-value">${displayName}</div></div>
+        <div class="summary-item"><div class="s-label">Department</div><div class="s-value">${formData.department}</div></div>
+        <div class="summary-item"><div class="s-label">Morale</div><div class="s-value">${moraleLabels[formData.morale]}</div></div>
+        <div class="summary-item"><div class="s-label">Workload</div><div class="s-value">${workload}</div></div>
+      `;
+
+      showPage(4);
+
+    } catch (err) {
+      // Show inline error — employee keeps their form data, nothing is lost
+      errorEl.textContent = err.message || 'Something went wrong. Please try again.';
+      errorEl.style.display = 'block';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = '✓ Submit Weekly Report';
+    }
   }
 
   function resetForm() {

@@ -1,0 +1,15 @@
+# Environment variables — NEVER commit these
+.env
+.env.local
+.env.*.local
+
+# Netlify cache
+.netlify/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.swp
