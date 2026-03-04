@@ -121,7 +121,8 @@ exports.handler = async function (event) {
   if (!response.ok) {
     const detail = await response.json().catch(() => ({}));
     console.error('Notion API error:', response.status, detail);
-    return { statusCode: 502, body: JSON.stringify({ error: 'Failed to save report. Please try again.' }) };
+    const msg = detail.message || detail.code || JSON.stringify(detail);
+    return { statusCode: 502, body: JSON.stringify({ error: `Notion error (${response.status}): ${msg}` }) };
   }
 
   const saved = await response.json();
